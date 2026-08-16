@@ -5,10 +5,13 @@
   xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
   xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xmlns:modeler="http://camunda.org/schema/modeler/1.0"
   id="Definitions_LeaveApproval"
   targetNamespace="http://bpmn.io/schema/bpmn"
   exporter="Camunda Modeler"
-  exporterVersion="5.49.0">
+  exporterVersion="5.49.0"
+  modeler:executionPlatform="Camunda Cloud"
+  modeler:executionPlatformVersion="8.7.0">
 
   <bpmn:process id="Process_LeaveApproval" name="Employee Leave Approval" isExecutable="true">
 
