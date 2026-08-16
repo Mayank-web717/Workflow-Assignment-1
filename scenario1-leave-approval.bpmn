@@ -7,6 +7,9 @@
     <bpmn:serviceTask id="Task_CheckLeaveBalance" name="Check Leave Balance">
       <bpmn:extensionElements>
         <zeebe:taskDefinition type="check-leave-balance" />
+        <zeebe:properties>
+          <zeebe:property name="camundaModeler:exampleOutputJson" value="}" />
+        </zeebe:properties>
       </bpmn:extensionElements>
       <bpmn:incoming>Flow_Start_CheckBalance</bpmn:incoming>
       <bpmn:outgoing>Flow_CheckBalance_GW1</bpmn:outgoing>
@@ -65,7 +68,7 @@
     <bpmn:sequenceFlow id="Flow_Start_CheckBalance" sourceRef="StartEvent_LeaveRequest" targetRef="Task_CheckLeaveBalance" />
     <bpmn:sequenceFlow id="Flow_CheckBalance_GW1" sourceRef="Task_CheckLeaveBalance" targetRef="GW_SufficientBalance" />
     <bpmn:sequenceFlow id="Flow_GW1_SendManager" name="Sufficient" sourceRef="GW_SufficientBalance" targetRef="Task_SendToManager">
-      <bpmn:conditionExpression>= leaveBalance >= requestedDays</bpmn:conditionExpression>
+      <bpmn:conditionExpression>= leaveBalance &gt;= requestedDays</bpmn:conditionExpression>
     </bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_GW1_Insufficient" name="Insufficient" sourceRef="GW_SufficientBalance" targetRef="Task_SendInsufficientBalance" />
     <bpmn:sequenceFlow id="Flow_Manager_GW2" sourceRef="Task_SendToManager" targetRef="GW_ManagerDecision" />

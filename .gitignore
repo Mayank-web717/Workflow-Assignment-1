@@ -23,3 +23,7 @@ $RECYCLE.BIN/
 
 # Logs
 *.log
+
+# Local Camunda binaries
+camunda-modeler-*/
+camunda8-run-*/
