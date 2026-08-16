@@ -82,12 +82,12 @@
     <bpmn:sequenceFlow id="Flow_Start_CheckAvailability" sourceRef="StartEvent_CustomerPlacesOrder" targetRef="Task_CheckAvailability" />
     <bpmn:sequenceFlow id="Flow_CheckAvailability_GW1" sourceRef="Task_CheckAvailability" targetRef="GW_ProductAvailable" />
     <bpmn:sequenceFlow id="Flow_GW1_ProcessPayment" name="Available" sourceRef="GW_ProductAvailable" targetRef="Task_ProcessPayment">
-      <bpmn:conditionExpression>productAvailable = true</bpmn:conditionExpression>
+      <bpmn:conditionExpression>= productAvailable = true</bpmn:conditionExpression>
     </bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_GW1_OutOfStock" name="Unavailable" sourceRef="GW_ProductAvailable" targetRef="Task_NotifyOutOfStock" />
     <bpmn:sequenceFlow id="Flow_ProcessPayment_GW2" sourceRef="Task_ProcessPayment" targetRef="GW_PaymentSuccessful" />
     <bpmn:sequenceFlow id="Flow_GW2_ConfirmOrder" name="Success" sourceRef="GW_PaymentSuccessful" targetRef="Task_ConfirmOrder">
-      <bpmn:conditionExpression>paymentStatus = "success"</bpmn:conditionExpression>
+      <bpmn:conditionExpression>= paymentStatus = "success"</bpmn:conditionExpression>
     </bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_GW2_PaymentFailed" name="Failed" sourceRef="GW_PaymentSuccessful" targetRef="Task_NotifyPaymentFailure" />
     <bpmn:sequenceFlow id="Flow_ConfirmOrder_PrepareShipment" sourceRef="Task_ConfirmOrder" targetRef="Task_PrepareShipment" />

@@ -105,7 +105,7 @@
     <bpmn:sequenceFlow id="Flow_RegisterRequest_CheckSeverity" sourceRef="Task_RegisterRequest" targetRef="Task_CheckSeverity" />
     <bpmn:sequenceFlow id="Flow_CheckSeverity_GW1" sourceRef="Task_CheckSeverity" targetRef="GW_SeverityLevel" />
     <bpmn:sequenceFlow id="Flow_GW1_AssignSupport" name="Low Severity" sourceRef="GW_SeverityLevel" targetRef="Task_AssignSupportTechnician">
-      <bpmn:conditionExpression>severity = "low"</bpmn:conditionExpression>
+      <bpmn:conditionExpression>= severity = "low"</bpmn:conditionExpression>
     </bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_GW1_AssignSenior" name="High Severity" sourceRef="GW_SeverityLevel" targetRef="Task_AssignSeniorTechnician" />
     <bpmn:sequenceFlow id="Flow_AssignSupport_MergeGW1" sourceRef="Task_AssignSupportTechnician" targetRef="GW_MergeSeverity" />
@@ -113,7 +113,7 @@
     <bpmn:sequenceFlow id="Flow_MergeGW1_InvestigateProblem" sourceRef="GW_MergeSeverity" targetRef="Task_InvestigateProblem" />
     <bpmn:sequenceFlow id="Flow_InvestigateProblem_GW2" sourceRef="Task_InvestigateProblem" targetRef="GW_ResolvableInternally" />
     <bpmn:sequenceFlow id="Flow_GW2_FixProblem" name="Yes" sourceRef="GW_ResolvableInternally" targetRef="Task_FixProblem">
-      <bpmn:conditionExpression>resolvableInternally = true</bpmn:conditionExpression>
+      <bpmn:conditionExpression>= resolvableInternally = true</bpmn:conditionExpression>
     </bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_GW2_Escalate" name="No" sourceRef="GW_ResolvableInternally" targetRef="Task_Escalate" />
     <bpmn:sequenceFlow id="Flow_FixProblem_MergeGW2" sourceRef="Task_FixProblem" targetRef="GW_MergeResolution" />
