@@ -1,0 +1,227 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions
+  xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+  xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
+  xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  id="Definitions_PurchaseOrder"
+  targetNamespace="http://bpmn.io/schema/bpmn"
+  exporter="Camunda Modeler"
+  exporterVersion="5.49.0">
+
+  <bpmn:process id="Process_PurchaseOrder" name="Online Purchase Order Processing" isExecutable="true">
+
+    <bpmn:startEvent id="StartEvent_CustomerPlacesOrder" name="Customer Places Order">
+      <bpmn:outgoing>Flow_Start_CheckAvailability</bpmn:outgoing>
+    </bpmn:startEvent>
+
+    <bpmn:serviceTask id="Task_CheckAvailability" name="Check Availability">
+      <bpmn:incoming>Flow_Start_CheckAvailability</bpmn:incoming>
+      <bpmn:outgoing>Flow_CheckAvailability_GW1</bpmn:outgoing>
+    </bpmn:serviceTask>
+
+    <bpmn:exclusiveGateway id="GW_ProductAvailable" name="Product Available?" default="Flow_GW1_OutOfStock">
+      <bpmn:incoming>Flow_CheckAvailability_GW1</bpmn:incoming>
+      <bpmn:outgoing>Flow_GW1_ProcessPayment</bpmn:outgoing>
+      <bpmn:outgoing>Flow_GW1_OutOfStock</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+
+    <bpmn:serviceTask id="Task_ProcessPayment" name="Process Payment">
+      <bpmn:incoming>Flow_GW1_ProcessPayment</bpmn:incoming>
+      <bpmn:outgoing>Flow_ProcessPayment_GW2</bpmn:outgoing>
+    </bpmn:serviceTask>
+
+    <bpmn:exclusiveGateway id="GW_PaymentSuccessful" name="Payment Successful?" default="Flow_GW2_PaymentFailed">
+      <bpmn:incoming>Flow_ProcessPayment_GW2</bpmn:incoming>
+      <bpmn:outgoing>Flow_GW2_ConfirmOrder</bpmn:outgoing>
+      <bpmn:outgoing>Flow_GW2_PaymentFailed</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+
+    <bpmn:serviceTask id="Task_ConfirmOrder" name="Confirm Order">
+      <bpmn:incoming>Flow_GW2_ConfirmOrder</bpmn:incoming>
+      <bpmn:outgoing>Flow_ConfirmOrder_PrepareShipment</bpmn:outgoing>
+    </bpmn:serviceTask>
+
+    <bpmn:serviceTask id="Task_PrepareShipment" name="Prepare Shipment">
+      <bpmn:incoming>Flow_ConfirmOrder_PrepareShipment</bpmn:incoming>
+      <bpmn:outgoing>Flow_PrepareShipment_ShipOrder</bpmn:outgoing>
+    </bpmn:serviceTask>
+
+    <bpmn:serviceTask id="Task_ShipOrder" name="Ship Order">
+      <bpmn:incoming>Flow_PrepareShipment_ShipOrder</bpmn:incoming>
+      <bpmn:outgoing>Flow_ShipOrder_SendShippingConfirmation</bpmn:outgoing>
+    </bpmn:serviceTask>
+
+    <bpmn:sendTask id="Task_SendShippingConfirmation" name="Send Shipping Confirmation">
+      <bpmn:incoming>Flow_ShipOrder_SendShippingConfirmation</bpmn:incoming>
+      <bpmn:outgoing>Flow_SendShippingConfirmation_EndCompleted</bpmn:outgoing>
+    </bpmn:sendTask>
+
+    <bpmn:sendTask id="Task_NotifyOutOfStock" name="Notify Out of Stock">
+      <bpmn:incoming>Flow_GW1_OutOfStock</bpmn:incoming>
+      <bpmn:outgoing>Flow_NotifyOutOfStock_EndOutOfStock</bpmn:outgoing>
+    </bpmn:sendTask>
+
+    <bpmn:sendTask id="Task_NotifyPaymentFailure" name="Notify Payment Failure">
+      <bpmn:incoming>Flow_GW2_PaymentFailed</bpmn:incoming>
+      <bpmn:outgoing>Flow_NotifyPaymentFailure_EndPaymentFailed</bpmn:outgoing>
+    </bpmn:sendTask>
+
+    <bpmn:endEvent id="EndEvent_Completed" name="Completed">
+      <bpmn:incoming>Flow_SendShippingConfirmation_EndCompleted</bpmn:incoming>
+    </bpmn:endEvent>
+
+    <bpmn:endEvent id="EndEvent_OutOfStock" name="Out of Stock">
+      <bpmn:incoming>Flow_NotifyOutOfStock_EndOutOfStock</bpmn:incoming>
+    </bpmn:endEvent>
+
+    <bpmn:endEvent id="EndEvent_PaymentFailed" name="Payment Failed">
+      <bpmn:incoming>Flow_NotifyPaymentFailure_EndPaymentFailed</bpmn:incoming>
+    </bpmn:endEvent>
+
+    <bpmn:sequenceFlow id="Flow_Start_CheckAvailability" sourceRef="StartEvent_CustomerPlacesOrder" targetRef="Task_CheckAvailability" />
+    <bpmn:sequenceFlow id="Flow_CheckAvailability_GW1" sourceRef="Task_CheckAvailability" targetRef="GW_ProductAvailable" />
+    <bpmn:sequenceFlow id="Flow_GW1_ProcessPayment" name="Available" sourceRef="GW_ProductAvailable" targetRef="Task_ProcessPayment">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${productAvailable == true}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_GW1_OutOfStock" name="Unavailable" sourceRef="GW_ProductAvailable" targetRef="Task_NotifyOutOfStock" />
+    <bpmn:sequenceFlow id="Flow_ProcessPayment_GW2" sourceRef="Task_ProcessPayment" targetRef="GW_PaymentSuccessful" />
+    <bpmn:sequenceFlow id="Flow_GW2_ConfirmOrder" name="Success" sourceRef="GW_PaymentSuccessful" targetRef="Task_ConfirmOrder">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${paymentStatus == 'success'}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_GW2_PaymentFailed" name="Failed" sourceRef="GW_PaymentSuccessful" targetRef="Task_NotifyPaymentFailure" />
+    <bpmn:sequenceFlow id="Flow_ConfirmOrder_PrepareShipment" sourceRef="Task_ConfirmOrder" targetRef="Task_PrepareShipment" />
+    <bpmn:sequenceFlow id="Flow_PrepareShipment_ShipOrder" sourceRef="Task_PrepareShipment" targetRef="Task_ShipOrder" />
+    <bpmn:sequenceFlow id="Flow_ShipOrder_SendShippingConfirmation" sourceRef="Task_ShipOrder" targetRef="Task_SendShippingConfirmation" />
+    <bpmn:sequenceFlow id="Flow_SendShippingConfirmation_EndCompleted" sourceRef="Task_SendShippingConfirmation" targetRef="EndEvent_Completed" />
+    <bpmn:sequenceFlow id="Flow_NotifyOutOfStock_EndOutOfStock" sourceRef="Task_NotifyOutOfStock" targetRef="EndEvent_OutOfStock" />
+    <bpmn:sequenceFlow id="Flow_NotifyPaymentFailure_EndPaymentFailed" sourceRef="Task_NotifyPaymentFailure" targetRef="EndEvent_PaymentFailed" />
+
+  </bpmn:process>
+
+  <bpmndi:BPMNDiagram id="BPMNDiagram_PurchaseOrder">
+    <bpmndi:BPMNPlane id="BPMNPlane_PurchaseOrder" bpmnElement="Process_PurchaseOrder">
+
+      <bpmndi:BPMNShape id="Shape_StartEvent_CustomerPlacesOrder" bpmnElement="StartEvent_CustomerPlacesOrder">
+        <dc:Bounds x="152" y="232" width="36" height="36" />
+        <bpmndi:BPMNLabel><dc:Bounds x="125" y="275" width="90" height="27" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNShape id="Shape_Task_CheckAvailability" bpmnElement="Task_CheckAvailability">
+        <dc:Bounds x="240" y="210" width="100" height="80" />
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNShape id="Shape_GW_ProductAvailable" bpmnElement="GW_ProductAvailable" isMarkerVisible="true">
+        <dc:Bounds x="395" y="225" width="50" height="50" />
+        <bpmndi:BPMNLabel><dc:Bounds x="372" y="282" width="97" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNShape id="Shape_Task_ProcessPayment" bpmnElement="Task_ProcessPayment">
+        <dc:Bounds x="500" y="210" width="100" height="80" />
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNShape id="Shape_GW_PaymentSuccessful" bpmnElement="GW_PaymentSuccessful" isMarkerVisible="true">
+        <dc:Bounds x="655" y="225" width="50" height="50" />
+        <bpmndi:BPMNLabel><dc:Bounds x="630" y="282" width="101" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNShape id="Shape_Task_ConfirmOrder" bpmnElement="Task_ConfirmOrder">
+        <dc:Bounds x="760" y="210" width="100" height="80" />
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNShape id="Shape_Task_PrepareShipment" bpmnElement="Task_PrepareShipment">
+        <dc:Bounds x="910" y="210" width="100" height="80" />
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNShape id="Shape_Task_ShipOrder" bpmnElement="Task_ShipOrder">
+        <dc:Bounds x="1060" y="210" width="100" height="80" />
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNShape id="Shape_Task_SendShippingConfirmation" bpmnElement="Task_SendShippingConfirmation">
+        <dc:Bounds x="1210" y="210" width="100" height="80" />
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNShape id="Shape_Task_NotifyOutOfStock" bpmnElement="Task_NotifyOutOfStock">
+        <dc:Bounds x="500" y="350" width="100" height="80" />
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNShape id="Shape_Task_NotifyPaymentFailure" bpmnElement="Task_NotifyPaymentFailure">
+        <dc:Bounds x="760" y="350" width="100" height="80" />
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNShape id="Shape_EndEvent_Completed" bpmnElement="EndEvent_Completed">
+        <dc:Bounds x="1362" y="232" width="36" height="36" />
+        <bpmndi:BPMNLabel><dc:Bounds x="1350" y="275" width="60" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNShape id="Shape_EndEvent_OutOfStock" bpmnElement="EndEvent_OutOfStock">
+        <dc:Bounds x="652" y="372" width="36" height="36" />
+        <bpmndi:BPMNLabel><dc:Bounds x="634" y="415" width="73" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNShape id="Shape_EndEvent_PaymentFailed" bpmnElement="EndEvent_PaymentFailed">
+        <dc:Bounds x="912" y="372" width="36" height="36" />
+        <bpmndi:BPMNLabel><dc:Bounds x="891" y="415" width="79" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNEdge id="Edge_Flow_Start_CheckAvailability" bpmnElement="Flow_Start_CheckAvailability">
+        <di:waypoint x="188" y="250" /><di:waypoint x="240" y="250" />
+      </bpmndi:BPMNEdge>
+
+      <bpmndi:BPMNEdge id="Edge_Flow_CheckAvailability_GW1" bpmnElement="Flow_CheckAvailability_GW1">
+        <di:waypoint x="340" y="250" /><di:waypoint x="395" y="250" />
+      </bpmndi:BPMNEdge>
+
+      <bpmndi:BPMNEdge id="Edge_Flow_GW1_ProcessPayment" bpmnElement="Flow_GW1_ProcessPayment">
+        <di:waypoint x="445" y="250" /><di:waypoint x="500" y="250" />
+        <bpmndi:BPMNLabel><dc:Bounds x="453" y="232" width="44" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+
+      <bpmndi:BPMNEdge id="Edge_Flow_GW1_OutOfStock" bpmnElement="Flow_GW1_OutOfStock">
+        <di:waypoint x="420" y="275" /><di:waypoint x="420" y="390" /><di:waypoint x="500" y="390" />
+        <bpmndi:BPMNLabel><dc:Bounds x="424" y="325" width="58" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+
+      <bpmndi:BPMNEdge id="Edge_Flow_ProcessPayment_GW2" bpmnElement="Flow_ProcessPayment_GW2">
+        <di:waypoint x="600" y="250" /><di:waypoint x="655" y="250" />
+      </bpmndi:BPMNEdge>
+
+      <bpmndi:BPMNEdge id="Edge_Flow_GW2_ConfirmOrder" bpmnElement="Flow_GW2_ConfirmOrder">
+        <di:waypoint x="705" y="250" /><di:waypoint x="760" y="250" />
+        <bpmndi:BPMNLabel><dc:Bounds x="713" y="232" width="38" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+
+      <bpmndi:BPMNEdge id="Edge_Flow_GW2_PaymentFailed" bpmnElement="Flow_GW2_PaymentFailed">
+        <di:waypoint x="680" y="275" /><di:waypoint x="680" y="390" /><di:waypoint x="760" y="390" />
+        <bpmndi:BPMNLabel><dc:Bounds x="684" y="325" width="33" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+
+      <bpmndi:BPMNEdge id="Edge_Flow_ConfirmOrder_PrepareShipment" bpmnElement="Flow_ConfirmOrder_PrepareShipment">
+        <di:waypoint x="860" y="250" /><di:waypoint x="910" y="250" />
+      </bpmndi:BPMNEdge>
+
+      <bpmndi:BPMNEdge id="Edge_Flow_PrepareShipment_ShipOrder" bpmnElement="Flow_PrepareShipment_ShipOrder">
+        <di:waypoint x="1010" y="250" /><di:waypoint x="1060" y="250" />
+      </bpmndi:BPMNEdge>
+
+      <bpmndi:BPMNEdge id="Edge_Flow_ShipOrder_SendShippingConfirmation" bpmnElement="Flow_ShipOrder_SendShippingConfirmation">
+        <di:waypoint x="1160" y="250" /><di:waypoint x="1210" y="250" />
+      </bpmndi:BPMNEdge>
+
+      <bpmndi:BPMNEdge id="Edge_Flow_SendShippingConfirmation_EndCompleted" bpmnElement="Flow_SendShippingConfirmation_EndCompleted">
+        <di:waypoint x="1310" y="250" /><di:waypoint x="1362" y="250" />
+      </bpmndi:BPMNEdge>
+
+      <bpmndi:BPMNEdge id="Edge_Flow_NotifyOutOfStock_EndOutOfStock" bpmnElement="Flow_NotifyOutOfStock_EndOutOfStock">
+        <di:waypoint x="600" y="390" /><di:waypoint x="652" y="390" />
+      </bpmndi:BPMNEdge>
+
+      <bpmndi:BPMNEdge id="Edge_Flow_NotifyPaymentFailure_EndPaymentFailed" bpmnElement="Flow_NotifyPaymentFailure_EndPaymentFailed">
+        <di:waypoint x="860" y="390" /><di:waypoint x="912" y="390" />
+      </bpmndi:BPMNEdge>
+
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+
+</bpmn:definitions>
