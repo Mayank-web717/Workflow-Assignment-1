@@ -11,9 +11,12 @@ This repository contains BPMN 2.0 process models created for Assignment 1. The a
 
 ---
 
-## Process Scenarios & Design Logic
+## Process Scenarios & Diagrams
 
 ### Scenario 1: Employee Leave Approval (`scenario1-leave-approval.bpmn`)
+
+![Scenario 1 - Employee Leave Approval BPMN Diagram](images/scenario1-leave-approval.png)
+
 * **Goal:** Handle employee leave applications with automated balance checks and manager approvals.
 * **Workflow:**
   1. Employee submits a leave request.
@@ -25,7 +28,12 @@ This repository contains BPMN 2.0 process models created for Assignment 1. The a
      - *Approved*: Updates leave balance in DB, sends approval email, and completes.
      - *Rejected*: Sends rejection email and completes.
 
+---
+
 ### Scenario 2: Online Purchase Order (`scenario2-purchase-order.bpmn`)
+
+![Scenario 2 - Online Purchase Order BPMN Diagram](images/scenario2-purchase-order.png)
+
 * **Goal:** Automate e-commerce fulfillment from order placement to shipping notification.
 * **Workflow:**
   1. Customer places an order.
@@ -37,7 +45,12 @@ This repository contains BPMN 2.0 process models created for Assignment 1. The a
      - *Failed*: Sends payment failure notification and terminates.
      - *Success*: Confirms order, prepares shipment, dispatches order, and sends tracking email.
 
+---
+
 ### Scenario 3: IT Service Request (`scenario3-it-service-request.bpmn`)
+
+![Scenario 3 - IT Service Request BPMN Diagram](images/scenario3-it-service-request.png)
+
 * **Goal:** Manage internal IT support tickets with tier-based routing and escalation.
 * **Workflow:**
   1. Employee submits IT problem report.
