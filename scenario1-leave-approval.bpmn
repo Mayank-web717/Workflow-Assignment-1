@@ -1,13 +1,10 @@
-﻿<?xml version="1.0" encoding="UTF-8"?>
-<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:zeebe="http://camunda.org/schema/zeebe/1.0" xmlns:modeler="http://camunda.org/schema/modeler/1.0" id="Definitions_LeaveApproval" targetNamespace="http://bpmn.io/schema/bpmn" exporter="Camunda Modeler" exporterVersion="5.49.0" modeler:executionPlatform="Camunda Cloud" modeler:executionPlatformVersion="8.7.0">
+<?xml version="1.0" encoding="utf-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:modeler="http://camunda.org/schema/modeler/1.0" id="Definitions_LeaveApproval" targetNamespace="http://bpmn.io/schema/bpmn" exporter="Camunda Modeler" exporterVersion="5.49.0" modeler:executionPlatform="Camunda Cloud" modeler:executionPlatformVersion="8.9.0" xmlns:zeebe="http://camunda.org/schema/zeebe/1.0">
   <bpmn:process id="Process_LeaveApproval" name="Employee Leave Approval" isExecutable="true">
     <bpmn:startEvent id="StartEvent_LeaveRequest" name="Leave Request Submitted">
       <bpmn:outgoing>Flow_Start_CheckBalance</bpmn:outgoing>
     </bpmn:startEvent>
-    <bpmn:serviceTask id="Task_CheckLeaveBalance" name="Check Leave Balance">
-      <bpmn:extensionElements>
-        <zeebe:taskDefinition type="check-leave-balance" />
-      </bpmn:extensionElements>
+    <bpmn:serviceTask id="Task_CheckLeaveBalance" name="Check Leave Balance"><bpmn:extensionElements><zeebe:taskDefinition type="check-leave-balance" /></bpmn:extensionElements>
       <bpmn:incoming>Flow_Start_CheckBalance</bpmn:incoming>
       <bpmn:outgoing>Flow_CheckBalance_GW1</bpmn:outgoing>
     </bpmn:serviceTask>
@@ -17,10 +14,6 @@
       <bpmn:outgoing>Flow_GW1_Insufficient</bpmn:outgoing>
     </bpmn:exclusiveGateway>
     <bpmn:userTask id="Task_SendToManager" name="Send to Manager">
-      <bpmn:extensionElements>
-        <zeebe:userTask />
-        <zeebe:assignmentDefinition candidateGroups="managers" />
-      </bpmn:extensionElements>
       <bpmn:incoming>Flow_GW1_SendManager</bpmn:incoming>
       <bpmn:outgoing>Flow_Manager_GW2</bpmn:outgoing>
     </bpmn:userTask>
@@ -29,31 +22,19 @@
       <bpmn:outgoing>Flow_GW2_Approve</bpmn:outgoing>
       <bpmn:outgoing>Flow_GW2_Reject</bpmn:outgoing>
     </bpmn:exclusiveGateway>
-    <bpmn:serviceTask id="Task_UpdateBalance" name="Update Balance">
-      <bpmn:extensionElements>
-        <zeebe:taskDefinition type="update-leave-balance" />
-      </bpmn:extensionElements>
+    <bpmn:serviceTask id="Task_UpdateBalance" name="Update Balance"><bpmn:extensionElements><zeebe:taskDefinition type="update-leave-balance" /></bpmn:extensionElements>
       <bpmn:incoming>Flow_GW2_Approve</bpmn:incoming>
       <bpmn:outgoing>Flow_UpdateBalance_SendApproval</bpmn:outgoing>
     </bpmn:serviceTask>
-    <bpmn:serviceTask id="Task_SendApproval" name="Send Approval Notification">
-      <bpmn:extensionElements>
-        <zeebe:taskDefinition type="send-approval-notification" />
-      </bpmn:extensionElements>
+    <bpmn:serviceTask id="Task_SendApproval" name="Send Approval Notification"><bpmn:extensionElements><zeebe:taskDefinition type="send-approval-notification" /></bpmn:extensionElements>
       <bpmn:incoming>Flow_UpdateBalance_SendApproval</bpmn:incoming>
       <bpmn:outgoing>Flow_SendApproval_EndApproved</bpmn:outgoing>
     </bpmn:serviceTask>
-    <bpmn:serviceTask id="Task_SendRejection" name="Send Rejection Notification">
-      <bpmn:extensionElements>
-        <zeebe:taskDefinition type="send-rejection-notification" />
-      </bpmn:extensionElements>
+    <bpmn:serviceTask id="Task_SendRejection" name="Send Rejection Notification"><bpmn:extensionElements><zeebe:taskDefinition type="send-rejection-notification" /></bpmn:extensionElements>
       <bpmn:incoming>Flow_GW2_Reject</bpmn:incoming>
       <bpmn:outgoing>Flow_SendRejection_EndRejected</bpmn:outgoing>
     </bpmn:serviceTask>
-    <bpmn:serviceTask id="Task_SendInsufficientBalance" name="Send Insufficient-Balance Notification">
-      <bpmn:extensionElements>
-        <zeebe:taskDefinition type="send-insufficient-balance-notification" />
-      </bpmn:extensionElements>
+    <bpmn:serviceTask id="Task_SendInsufficientBalance" name="Send Insufficient-Balance Notification"><bpmn:extensionElements><zeebe:taskDefinition type="send-insufficient-balance-notification" /></bpmn:extensionElements>
       <bpmn:incoming>Flow_GW1_Insufficient</bpmn:incoming>
       <bpmn:outgoing>Flow_SendInsufficient_EndInsufficient</bpmn:outgoing>
     </bpmn:serviceTask>
@@ -69,12 +50,12 @@
     <bpmn:sequenceFlow id="Flow_Start_CheckBalance" sourceRef="StartEvent_LeaveRequest" targetRef="Task_CheckLeaveBalance" />
     <bpmn:sequenceFlow id="Flow_CheckBalance_GW1" sourceRef="Task_CheckLeaveBalance" targetRef="GW_SufficientBalance" />
     <bpmn:sequenceFlow id="Flow_GW1_SendManager" name="Sufficient" sourceRef="GW_SufficientBalance" targetRef="Task_SendToManager">
-      <bpmn:conditionExpression>leaveBalance &gt;= requestedDays</bpmn:conditionExpression>
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${leaveBalance &gt;= requestedDays}</bpmn:conditionExpression>
     </bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_GW1_Insufficient" name="Insufficient" sourceRef="GW_SufficientBalance" targetRef="Task_SendInsufficientBalance" />
     <bpmn:sequenceFlow id="Flow_Manager_GW2" sourceRef="Task_SendToManager" targetRef="GW_ManagerDecision" />
     <bpmn:sequenceFlow id="Flow_GW2_Approve" name="Approved" sourceRef="GW_ManagerDecision" targetRef="Task_UpdateBalance">
-      <bpmn:conditionExpression>managerDecision = "approved"</bpmn:conditionExpression>
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${managerDecision == 'approved'}</bpmn:conditionExpression>
     </bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_GW2_Reject" name="Rejected" sourceRef="GW_ManagerDecision" targetRef="Task_SendRejection" />
     <bpmn:sequenceFlow id="Flow_UpdateBalance_SendApproval" sourceRef="Task_UpdateBalance" targetRef="Task_SendApproval" />
